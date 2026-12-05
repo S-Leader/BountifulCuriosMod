@@ -10,7 +10,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.ToolAction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
@@ -22,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class BaubleShieldItem extends ShieldItem implements IImmuneBauble {
     private final Item repairItem;
@@ -67,6 +71,49 @@ public class BaubleShieldItem extends ShieldItem implements IImmuneBauble {
         }
     }
 
+    /**
+     * A bauble shield is "broken" once it is down to its last point of durability, the same way an elytra is.
+     * It never actually breaks: it just stops working as a shield until it is repaired.
+     */
+    public static boolean isBroken(ItemStack stack) {
+        return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1;
+    }
+
+    // Every durability loss (vanilla shield blocking, combat mods, thorns, ...) goes through ItemStack.hurtAndBreak,
+    // which asks the item how much damage to really apply. Capping it here keeps the shield at 1 durability
+    // instead of letting it break and disappear.
+    @Override
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+        int left = stack.getMaxDamage() - 1 - stack.getDamageValue();
+        return Math.max(0, Math.min(amount, left));
+    }
+
+    // A broken shield can't be raised.
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (isBroken(stack)) {
+            return InteractionResultHolder.fail(stack);
+        }
+        return super.use(level, player, hand);
+    }
+
+    // LivingEntity.isBlocking checks this, so a broken shield stops blocking even if it is still held up.
+    @Override
+    public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
+        return !isBroken(stack) && super.canPerformAction(stack, toolAction);
+    }
+
+    // If the shield breaks while it is raised, lower it.
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        if (isBroken(stack)) {
+            entity.stopUsingItem();
+            return;
+        }
+        super.onUseTick(level, entity, stack, remainingUseDuration);
+    }
+
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
         return repairCandidate.is(repairItem) || super.isValidRepairItem(stack, repairCandidate);
@@ -75,5 +122,8 @@ public class BaubleShieldItem extends ShieldItem implements IImmuneBauble {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(getDescriptionId(stack) + ".tooltip.0").withStyle(ChatFormatting.BLUE));
+        if (isBroken(stack)) {
+            tooltip.add(Component.translatable("item.bountifulcurios.bauble_shield.broken").withStyle(ChatFormatting.RED));
+        }
     }
 }

@@ -70,6 +70,7 @@
   "item.bountifulcurios.ring_overclocking": "Ring of Overclocking",
   "item.bountifulcurios.ring_overclocking.tooltip.0": "§9Grants immunity to slowness and +7% move speed.",
   "item.bountifulcurios.ring_overclocking.tooltip.1": "§aEveryone knows that blue LEDs make your PC run faster.",
+  "item.bountifulcurios.bauble_shield.broken": "Broken: repair it to block again.",
   "item.bountifulcurios.shield_ankh": "Ankh Shield",
   "item.bountifulcurios.shield_ankh.tooltip.0": "§9Grants partial fire resistance and immunity to knockback and most negative status effects when held or equipped in curio slot.",
   "item.bountifulcurios.shield_ankh.tooltip.1": "Also functions as a regular shield.",
