@@ -16,9 +16,7 @@ public class BCItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                TooltipFlag flag) {
-        tooltip.add(Component.translatable(getDescriptionId(stack) + ".tooltip.0")
-                .withStyle(ChatFormatting.BLUE));
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable(getDescriptionId(stack) + ".tooltip.0").withStyle(ChatFormatting.BLUE));
     }
 }

@@ -33,6 +33,7 @@ public final class OriginalLootModifier extends LootModifier {
         switch (pool) {
             case "husk" -> add(loot, ModItems.APPLE.get());
             case "elder_guardian" -> add(loot, ModItems.VITAMINS.get());
+            case "warden" -> add(loot, ModItems.VITAMINS_A.get());
             case "stray" -> add(loot, ModItems.RING_OVERCLOCKING.get());
             case "shulker" -> add(loot, ModItems.SHULKER_HEART.get());
             case "cave_spider" -> add(loot, ModItems.BEZOAR.get());

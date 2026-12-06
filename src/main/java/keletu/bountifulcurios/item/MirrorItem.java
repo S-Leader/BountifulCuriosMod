@@ -28,9 +28,7 @@ public class MirrorItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        boolean wantsOtherPlayer = destination == Destination.OTHER_PLAYER
-                || destination == Destination.SPAWN_OR_OTHER_WHEN_CROUCHING
-                && player.isCrouching();
+        boolean wantsOtherPlayer = destination == Destination.OTHER_PLAYER || destination == Destination.SPAWN_OR_OTHER_WHEN_CROUCHING && player.isCrouching();
         if (wantsOtherPlayer && !hasAnotherPlayer(player)) {
             player.displayClientMessage(Component.translatable("item.bountifulcurios.potion_wormhole.nootherplayers"), true);
             return InteractionResultHolder.fail(player.getItemInHand(hand));
@@ -62,8 +60,7 @@ public class MirrorItem extends Item {
     }
 
     private boolean hasAnotherPlayer(Player player) {
-        return !(player instanceof ServerPlayer serverPlayer)
-                || WormholeTeleportManager.hasTarget(serverPlayer);
+        return !(player instanceof ServerPlayer serverPlayer) || WormholeTeleportManager.hasTarget(serverPlayer);
     }
 
     @Override
