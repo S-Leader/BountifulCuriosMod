@@ -20,7 +20,8 @@ public abstract class WebBlockMixin {
         if (entity instanceof Player player
                 && (CurioUtil.isEquipped(player, ModItems.RING_FREE_ACTION.get())
                 || CurioUtil.isEquipped(player, ModItems.ANKH_CHARM.get())
-                || CurioUtil.isEquipped(player, ModItems.SHIELD_ANKH.get()))) {
+                || CurioUtil.isEquipped(player, ModItems.SHIELD_ANKH.get())
+                || CurioUtil.isHeld(player, ModItems.SHIELD_ANKH.get()))) {
             callback.cancel();
         }
     }

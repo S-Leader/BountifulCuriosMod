@@ -56,7 +56,8 @@ import java.util.UUID;
 public final class CommonEvents {
     public static final UUID BROKEN_HEART_UUID =
             UUID.fromString("554f3929-4193-4ae5-a4da-4b528a89ca32");
-    private static final int CROSS_INVULNERABLE_TICKS = 36;
+    // Hits get through again once 10 are left, so 28 gives 18 ticks of invulnerability, as in 1.12
+    private static final int CROSS_INVULNERABLE_TICKS = 28;
     private static final String PRIDE_SINFUL_MARKER =
             "bountifulcurios:pride_sinful_active";
     private static final Set<MobEffect> ANKH_IMMUNITIES = Set.of(
@@ -195,6 +196,14 @@ public final class CommonEvents {
         if (testPlayer.invulnerableTime != CROSS_INVULNERABLE_TICKS) {
             throw new IllegalStateException("Cross Necklace did not extend a damage event once");
         }
+        testPlayer.invulnerableTime = 20;
+        testPlayer.hurtTime = 2;
+        onDamageIFrames(new LivingDamageEvent(testPlayer,
+                testPlayer.damageSources().generic(), 4.0F));
+        testPlayer.hurtTime = 0;
+        if (testPlayer.invulnerableTime != 20) {
+            throw new IllegalStateException("Cross Necklace restarted invulnerability on a stronger hit");
+        }
         testPlayer.invulnerableTime = 19;
         onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, testPlayer));
         if (testPlayer.invulnerableTime != 19) {
@@ -325,8 +334,11 @@ public final class CommonEvents {
         if (event.getAmount() > 0.0F
                 && event.getEntity() instanceof Player player
                 && CurioUtil.isEquipped(player, ModItems.AMULET_CROSS.get())) {
-            player.invulnerableTime = Math.max(player.invulnerableTime,
-                    CROSS_INVULNERABLE_TICKS);
+            // A new hit has just set 20 and hurtTime is still 0. A stronger hit during the
+            // invulnerability only deals the difference and must not start it over.
+            if (player.invulnerableTime == 20 && player.hurtTime == 0) {
+                player.invulnerableTime = CROSS_INVULNERABLE_TICKS;
+            }
         }
     }
 
