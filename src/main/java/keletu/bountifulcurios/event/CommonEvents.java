@@ -44,6 +44,7 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.fml.common.Mod;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
@@ -64,6 +65,9 @@ public final class CommonEvents {
             MobEffects.BLINDNESS, MobEffects.CONFUSION, MobEffects.DARKNESS, MobEffects.HUNGER,
             MobEffects.DIG_SLOWDOWN, MobEffects.WEAKNESS, MobEffects.MOVEMENT_SLOWDOWN,
             MobEffects.LEVITATION, MobEffects.POISON, MobEffects.WITHER);
+    /** Other mods' effects both ankhs block, by id: Lycanites' Plague is a poison that also hurts on its own. */
+    private static final Set<ResourceLocation> ANKH_MOD_IMMUNITIES = Set.of(
+            new ResourceLocation("lycanitesmobs", "plague"));
 
     @SubscribeEvent
     public static void verifyDevelopmentServer(ServerStartedEvent event) {
@@ -306,8 +310,10 @@ public final class CommonEvents {
         MobEffect effect = event.getEffectInstance().getEffect();
         boolean ankhShield = CurioUtil.isEquipped(player, ModItems.SHIELD_ANKH.get())
                 || CurioUtil.isHeld(player, ModItems.SHIELD_ANKH.get());
+        boolean ankh = ankhShield || CurioUtil.isEquipped(player, ModItems.ANKH_CHARM.get());
         if (CurioUtil.hasImmunity(player, effect)
-                || (ankhShield && ANKH_IMMUNITIES.contains(effect))) {
+                || (ankhShield && ANKH_IMMUNITIES.contains(effect))
+                || (ankh && ANKH_MOD_IMMUNITIES.contains(ForgeRegistries.MOB_EFFECTS.getKey(effect)))) {
             event.setResult(Event.Result.DENY);
         }
     }
