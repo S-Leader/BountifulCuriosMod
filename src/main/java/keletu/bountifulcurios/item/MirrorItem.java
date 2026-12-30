@@ -34,6 +34,12 @@ public class MirrorItem extends Item {
             return InteractionResultHolder.fail(player.getItemInHand(hand));
         }
         player.startUsingItem(hand);
+        if (!wantsOtherPlayer && player instanceof ServerPlayer serverPlayer && !TeleportUtil.canRecall(serverPlayer)) {
+            // only the server knows the spawn dimension: stopping here also ends the use the client already started
+            player.stopUsingItem();
+            sendWrongDimension(player);
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
+        }
         return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
@@ -46,6 +52,9 @@ public class MirrorItem extends Item {
                 return stack;
             }
             boolean teleported = TeleportUtil.teleportToSpawn(player);
+            if (!teleported) {
+                sendWrongDimension(player);
+            }
             if (teleported && !reusable && !player.getAbilities().instabuild) {
                 stack.shrink(1);
                 if (stack.isEmpty()) {
@@ -57,6 +66,10 @@ public class MirrorItem extends Item {
             }
         }
         return stack;
+    }
+
+    private static void sendWrongDimension(Player player) {
+        player.displayClientMessage(Component.translatable("item.bountifulcurios.magic_mirror.wrongdim"), true);
     }
 
     private boolean hasAnotherPlayer(Player player) {
