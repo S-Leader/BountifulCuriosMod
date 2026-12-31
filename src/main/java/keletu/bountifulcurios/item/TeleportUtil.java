@@ -1,5 +1,6 @@
 package keletu.bountifulcurios.item;
 
+import keletu.bountifulcurios.ModConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,15 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 
 public final class TeleportUtil {
+    /** Whether the player is in the dimension of their spawn point, or recalling from other dimensions is allowed. */
+    public static boolean canRecall(ServerPlayer player) {
+        return ModConfig.INTERDIMENSIONAL_RECALL.get() || player.level().dimension().equals(player.getRespawnDimension());
+    }
+
     public static boolean teleportToSpawn(ServerPlayer player) {
+        if (!canRecall(player)) {
+            return false;
+        }
         ResourceKey<Level> dimension = player.getRespawnDimension();
         ServerLevel targetLevel = player.server.getLevel(dimension);
         if (targetLevel == null) {

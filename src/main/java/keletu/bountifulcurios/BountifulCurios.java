@@ -8,6 +8,7 @@ import keletu.bountifulcurios.registry.*;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -28,6 +29,7 @@ public final class BountifulCurios {
         ModLootModifiers.SERIALIZERS.register(modBus);
         ModTabs.TABS.register(modBus);
         ModNetworking.register();
+        ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER, ModConfig.SPEC);
         modBus.addListener(this::commonSetup);
         if (ModList.get().isLoaded("firstaid")) {
             MinecraftForge.EVENT_BUS.register(BrokenHeartFirstAidCompat.class);
